@@ -37,10 +37,10 @@ def process_csv(csv_file):
     """Embed CSV into VectorDB + Insert into PostgreSQL."""
     df = pd.read_csv(csv_file)
 
-    csv_vector_db_process(df)
-    # csv_postgres_db_process(df)
+    csv_vector_db_process(df, csv_file)
+    # csv_postgres_db_process(df, csv_file)
 
-def csv_vector_db_process(df):
+def csv_vector_db_process(df, csv_file):
     for idx, row in df.iterrows():
         row_text = ", ".join([f"{col}: {row[col]}" for col in df.columns])
         embedding = model.encode(row_text).tolist()
@@ -53,7 +53,7 @@ def csv_vector_db_process(df):
         )
     print(f"✅ {csv_file} embedded into Vector DB")
 
-def csv_postgres_db_process(df):
+def csv_postgres_db_process(df, csv_file):
     conn = psycopg2.connect(**postgres_conn)
     cursor = conn.cursor()
 
@@ -73,7 +73,7 @@ def csv_postgres_db_process(df):
     conn.commit()
     cursor.close()
     conn.close()
-    print(f"✅ {csv_file} inserted into PostgreSQL")\
+    print(f"✅ {csv_file} inserted into PostgreSQL")
 
 
 if __name__ == "__main__":

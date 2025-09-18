@@ -1,21 +1,21 @@
 import json
 import re
-from datetime import datetime, UTC
+from datetime import datetime, timezone
 from transformers import AutoTokenizer, AutoModelForCausalLM, pipeline
 import torch
 import support.mas_prompt_temp as MSPT
 import support.model_schema_loader as MSL
 
 # --- A. Load the LLM and Tokenizer ---
-text_generator = MSL.load_model()
+text_generator, tokenizer = MSL.load_model()
 
 # --- B. Master Prompt Template with SQL Generation (FIXED) ---
-MASTER_SQL_PROMPT_TEMPLATE = MSPT.MASTER_SQL_PROMPT_TEMPL
+MASTER_SQL_PROMPT_TEMPLATE = MSPT.MASTER_PROMPT_SQL_TEMP
 
 # --- C. Core Query Generation Function ---
 def generate_query_from_natural_language(user_query: str) -> dict:
     """Generate SQL query and metadata from natural language query"""
-    current_date = datetime.now(UTC).strftime('%Y-%m-%d')
+    current_date = datetime.now(timezone.utc).strftime('%Y-%m-%d')
     prompt = MASTER_SQL_PROMPT_TEMPLATE.format(current_date=current_date, user_query=user_query)
 
     try:
@@ -80,8 +80,8 @@ def debug_single_query(user_query: str):
     """Debug a single query with more detailed output"""
     print(f"🔍 Debugging: '{user_query}'")
 
-    current_date = datetime.now(UTC).strftime('%Y-%m-%d')
-    prompt = MASTER_PROMPT_TEMPLATE.format(current_date=current_date, user_query=user_query)
+    current_date = datetime.now(timezone.utc).strftime('%Y-%m-%d')
+    prompt = MASTER_SQL_PROMPT_TEMPLATE.format(current_date=current_date, user_query=user_query)
 
     print("\n📝 Generated Prompt:")
     print("-" * 40)

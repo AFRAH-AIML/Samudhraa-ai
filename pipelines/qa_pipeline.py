@@ -1,17 +1,17 @@
 import json
 import re
-from datetime import datetime, UTC
+from datetime import datetime, timezone
 from transformers import AutoTokenizer, AutoModelForCausalLM, pipeline, BitsAndBytesConfig
 import torch
-import support.mas_prompt_template as MSTP
+import support.mas_prompt_temp as MSTP
 import support.model_schema_loader as MSL
 
 print("--- Loading Language Model ---")
-text_generator = MSML.load_model()
+text_generator, tokenizer = MSL.load_model()
 
 def classify_and_extract(user_query: str) -> dict or None:
     # Get the current date in UTC to resolve relative time queries
-    current_date = datetime.now(UTC).strftime('%Y-%m-%d')
+    current_date = datetime.now(timezone.utc).strftime('%Y-%m-%d')
 
     # The master f-string prompt
     system_prompt_content = MSTP.MASTER_PROMPT_TEMP

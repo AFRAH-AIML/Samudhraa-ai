@@ -1,10 +1,25 @@
 import chromadb
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
 
 # -------------------------
 # Connect to Chroma
 # -------------------------
-client = chromadb.PersistentClient(path="./chroma_db")
-collection = client.get_or_create_collection(name="argo-data")
+chroma_api_key = os.getenv("CHROMA_API_KEY")
+
+# Use cloud client if API key is available, otherwise use persistent client
+if chroma_api_key:
+    client = chromadb.CloudClient(
+        api_key=chroma_api_key,
+        tenant='9277e225-7f59-4964-8453-a2838a7c48cc',
+        database='argo-data'
+    )
+else:
+    client = chromadb.PersistentClient(path="./chroma_db")
+
+collection = client.get_or_create_collection(name="argo_data")
 
 # -------------------------
 # Helper: run semantic search
