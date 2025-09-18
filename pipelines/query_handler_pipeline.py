@@ -12,10 +12,9 @@ chroma_api_key = os.getenv("CHROMA_API_KEY")
 # Use cloud client if API key is available, otherwise use persistent client
 if chroma_api_key:
     client = chromadb.CloudClient(
-        api_key=chroma_api_key,
+        api_key='ck-7EWu2diajE881W2a65NDLh4CEfxAuyLh7wPie4PNm4yB',
         tenant='9277e225-7f59-4964-8453-a2838a7c48cc',
-        database='argo-data'
-    )
+        database='argo-data')
 else:
     client = chromadb.PersistentClient(path="./chroma_db")
 
@@ -34,10 +33,10 @@ def semantic_search(query_text, n_results=10):
 def handle_data_retrieval(params):
     variable = params["variable"]
     date_start, date_end = params["date_start"], params["date_end"]
-    loc = params.get("location", {})
+    loc = params.get("location") or {}
     
     query_text = f"Retrieve {variable} data between {date_start} and {date_end}"
-    if loc["name"]:
+    if loc.get("name"):
         query_text += f" at {loc['name']} (lat={loc['latitude']}, lon={loc['longitude']})"
     
     return semantic_search(query_text)
@@ -46,10 +45,10 @@ def handle_aggregate(params):
     variable = params["variable"]
     stat_type = params["stat_type"]
     date_start, date_end = params["date_start"], params["date_end"]
-    loc = params.get("location", {})
+    loc = params.get("location") or {}
     
     query_text = f"{stat_type} {variable} between {date_start} and {date_end}"
-    if loc["name"]:
+    if loc.get("name"):
         query_text += f" at {loc['name']} (lat={loc['latitude']}, lon={loc['longitude']})"
     
     return semantic_search(query_text)
@@ -58,10 +57,9 @@ def handle_trend_analysis(params):
     variable = params["variable"]
     analysis_type = params["analysis_type"]
     time_period = params["time_period"]
-    loc = params.get("location", {})
-    
+    loc = params.get("location") or {}
     query_text = f"{analysis_type} of {variable} over {time_period}"
-    if loc["name"]:
+    if loc.get("name"):
         query_text += f" at {loc['name']} (lat={loc['latitude']}, lon={loc['longitude']})"
     
     return semantic_search(query_text)
@@ -78,10 +76,10 @@ def handle_visualization(params):
     plot_type = params["plot_type"]
     x_axis, y_axis = params["x_axis"], params["y_axis"]
     time_period = params["time_period"]
-    loc = params.get("location", {})
+    loc = params.get("location") or {}
     
     query_text = f"Visualize {plot_type} of {y_axis} vs {x_axis} during {time_period}"
-    if loc["name"]:
+    if loc.get("name"):
         query_text += f" at {loc['name']} (lat={loc['latitude']}, lon={loc['longitude']})"
     
     return semantic_search(query_text)
@@ -93,10 +91,10 @@ def handle_generic_knowledge(params):
 def handle_recent_data(params):
     duration_days = params["duration_days"]
     variable = params.get("variable")
-    loc = params.get("location", {})
+    loc = params.get("location") or {}
     
     query_text = f"Recent {duration_days} days of {variable or 'ARGO data'}"
-    if loc["name"]:
+    if loc.get("name"):
         query_text += f" at {loc['name']} (lat={loc['latitude']}, lon={loc['longitude']})"
     
     return semantic_search(query_text)

@@ -27,8 +27,8 @@ collection = chroma_client.get_or_create_collection("argo_data")
 # PostgreSQL connection details
 postgres_conn = {
     "dbname": "argo_db",
-    "user": "argo_user",
-    "password": "argo_pass",
+    "user": "Afrah",
+    "password": "Afrah#27",
     "host": "localhost",
     "port": "5432"
 }

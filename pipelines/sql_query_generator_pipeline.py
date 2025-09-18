@@ -25,25 +25,55 @@ def generate_query_from_natural_language(user_query: str) -> dict:
         print("🧠 Generating query...")
         raw_output = text_generator(prompt_formatted)[0]['generated_text']
 
-        # Extract the assistant's response
-        if "<|start_header_id|>assistant<|end_header_id|>" in raw_output:
-            response_part = raw_output.split("<|start_header_id|>assistant<|end_header_id|>")[1].strip()
-        else:
-            response_part = raw_output
+        # Normalize across templates and strip code fences
+        response_part = raw_output
+        for sep in [
+            "<|start_header_id|>assistant<|end_header_id|>",  # Llama-style
+            "<|im_start|>assistant",                          # Qwen-style
+        ]:
+            if sep in raw_output:
+                response_part = raw_output.split(sep, 1)[1]
+                break
+        for end_sep in ["<|im_end|>"]:
+            if end_sep in response_part:
+                response_part = response_part.split(end_sep, 1)[0]
+        response_part = response_part.replace("```json", "").replace("```", "").strip()
 
-        # Extract JSON from response
-        json_match = re.search(r'\{.*\}', response_part, re.DOTALL)
+        # Extract balanced JSON object(s) to avoid truncation
+        def extract_balanced_json_objects(text: str):
+            objs = []
+            depth = 0
+            start = -1
+            for i, ch in enumerate(text):
+                if ch == '{':
+                    if depth == 0:
+                        start = i
+                    depth += 1
+                elif ch == '}':
+                    if depth > 0:
+                        depth -= 1
+                        if depth == 0 and start != -1:
+                            objs.append(text[start:i+1])
+                            start = -1
+            return objs
 
-        if json_match:
-            json_string = json_match.group(0)
-            result = json.loads(json_string)
+        result = None
+        for obj in reversed(extract_balanced_json_objects(response_part)):
+            if '"query_type"' in obj and '"sql_query"' in obj:
+                try:
+                    result = json.loads(obj)
+                    break
+                except json.JSONDecodeError:
+                    continue
+
+        if result is not None:
 
             if "query_type" not in result or "sql_query" not in result:
                 raise ValueError("Missing required fields in JSON response")
 
             return result
         else:
-            print(f"❌ No JSON found in response: {response_part}")
+            print(f"❌ No valid JSON found in response: {response_part}")
 
     except Exception as e:
         print(f"❌ Error in processing: {e}")

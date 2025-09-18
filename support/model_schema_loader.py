@@ -1,5 +1,5 @@
 import torch
-from transformers import AutoTokenizer, AutoModelForCausalLM, pipeline, BitsAndBytesConfig
+from transformers import AutoTokenizer, AutoModelForCausalLM, pipeline
 from huggingface_hub import login
 
 # Try to login to HuggingFace, but don't fail if not available
@@ -10,12 +10,8 @@ except Exception as e:
     print(f"⚠️  HuggingFace login failed: {e}")
     print("   You may need to run 'huggingface-cli login' first")
 
-model_id = "meta-llama/Meta-Llama-3-8B-Instruct"
-
-quantization_config = BitsAndBytesConfig(
-    load_in_4bit=True,
-    bnb_4bit_compute_dtype=torch.bfloat16
-)
+model_id = "Qwen/Qwen2.5-3B-Instruct"
+quantization_config = None  # Disable 4-bit quantization on Windows; use FP16 CUDA instead
 
 # Global variables to store loaded model components
 _tokenizer = None
@@ -33,13 +29,39 @@ def load_model():
     print("--- Loading Model Components ---")
     # Load tokenizer and model
     _tokenizer = AutoTokenizer.from_pretrained(model_id)
-    _model = AutoModelForCausalLM.from_pretrained(
-        model_id,
-        quantization_config=quantization_config,
-        device_map="auto",
-        torch_dtype="auto",
-        trust_remote_code=True,
-    )
+
+    # Prefer GPU explicitly when available; cap VRAM to avoid CPU fallback
+    use_cuda = torch.cuda.is_available()
+    if use_cuda:
+        try:
+            gpu_name = torch.cuda.get_device_name(0)
+        except Exception:
+            gpu_name = "CUDA device 0"
+        print(f"🔧 Loading model on CUDA:0 ({gpu_name}) in FP16")
+        max_memory = {0: "7GiB", "cpu": "8GiB"}
+        # Hint PyTorch to use TensorFloat-32 where available
+        try:
+            torch.backends.cuda.matmul.allow_tf32 = True
+        except Exception:
+            pass
+
+        _model = AutoModelForCausalLM.from_pretrained(
+            model_id,
+            device_map={"": 0},
+            max_memory=max_memory,
+            torch_dtype=torch.float16,
+            low_cpu_mem_usage=True,
+            trust_remote_code=True,
+        )
+    else:
+        print("⚠️  CUDA not available. Loading model on CPU (this will be slow).")
+        _model = AutoModelForCausalLM.from_pretrained(
+            model_id,
+            device_map="cpu",
+            torch_dtype=torch.float16,
+            low_cpu_mem_usage=True,
+            trust_remote_code=True,
+        )
     
     _text_generator = pipeline(
         "text-generation",

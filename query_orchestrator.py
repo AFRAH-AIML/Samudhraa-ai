@@ -186,7 +186,7 @@ def main():
     orchestrator = QueryOrchestrator()
     
     # Test query
-    test_query = "what is the highest salinity overall"
+    test_query = "show temperature trend in Arabian Sea over last 2 years and find max salinity in Bay of Bengal during 2024"
     
     print(f"\n🧪 TESTING WITH QUERY: '{test_query}'")
     print("="*80)
@@ -205,3 +205,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
