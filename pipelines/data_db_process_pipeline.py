@@ -1,6 +1,6 @@
 import os
 import pandas as pd
-import nc_csv_pipeline as nc_csv
+from pipelines import nc_csv_pipeline as nc_csv
 import psycopg2
 from sentence_transformers import SentenceTransformer
 import chromadb
@@ -27,8 +27,8 @@ collection = chroma_client.get_or_create_collection("argo_data")
 # PostgreSQL connection details
 postgres_conn = {
     "dbname": "argo_db",
-    "user": "Afrah",
-    "password": "Afrah#27",
+    "user": "postgres",  # Use postgres superuser
+    "password": "Afrah#27",  # Update this to your postgres password
     "host": "localhost",
     "port": "5432"
 }
@@ -38,7 +38,7 @@ def process_csv(csv_file):
     df = pd.read_csv(csv_file)
 
     csv_vector_db_process(df, csv_file)
-    # csv_postgres_db_process(df, csv_file)
+    csv_postgres_db_process(df, csv_file)
 
 def csv_vector_db_process(df, csv_file):
     for idx, row in df.iterrows():
@@ -57,26 +57,61 @@ def csv_postgres_db_process(df, csv_file):
     conn = psycopg2.connect(**postgres_conn)
     cursor = conn.cursor()
 
-    # Create table if not exists
-    columns = ", ".join([f"{col} TEXT" for col in df.columns])
-    cursor.execute(f"CREATE TABLE IF NOT EXISTS argo_data (id SERIAL PRIMARY KEY, {columns});")
+    try:
+        # Use existing ocean_data table - no need to create table
+        print(f"📊 Inserting data into existing ocean_data table...")
 
-    # Insert rows
-    for _, row in df.iterrows():
-        values = [str(row[col]) for col in df.columns]
-        placeholders = ", ".join(["%s"] * len(values))
-        cursor.execute(
-            f"INSERT INTO argo_data ({', '.join(df.columns)}) VALUES ({placeholders})",
-            values
-        )
+        # Insert rows mapping NetCDF data to ocean_data table schema
+        insert_count = 0
+        for _, row in df.iterrows():
+            # Map NetCDF fields to ocean_data table columns
+            platform_id = str(row.get('PLATFORM_NUMBER', '')) if pd.notna(row.get('PLATFORM_NUMBER')) else None
+            date = row.get('JULD') if pd.notna(row.get('JULD')) else None
+            temperature = float(row.get('TEMP', 0)) if pd.notna(row.get('TEMP')) else None
+            salinity = float(row.get('PSAL', 0)) if pd.notna(row.get('PSAL')) else None
+            latitude = float(row.get('LATITUDE', 0)) if pd.notna(row.get('LATITUDE')) else None
+            longitude = float(row.get('LONGITUDE', 0)) if pd.notna(row.get('LONGITUDE')) else None
+            depth = float(row.get('PRES', 0)) if pd.notna(row.get('PRES')) else None  # PRES = pressure/depth
+            chlorophyll = None  # Not available in NetCDF data, set to NULL
 
-    conn.commit()
-    cursor.close()
-    conn.close()
-    print(f"✅ {csv_file} inserted into PostgreSQL")
+            # Only insert if we have essential data (platform_id, date, location)
+            if platform_id and date and latitude is not None and longitude is not None:
+                # Try inserting without specifying ID (let sequence handle it)
+                insert_sql = """
+                INSERT INTO ocean_data (
+                    platform_id, date, temperature, salinity, chlorophyll, 
+                    latitude, longitude, depth
+                ) VALUES (
+                    %s, %s, %s, %s, %s, %s, %s, %s
+                );
+                """
+                
+                cursor.execute(insert_sql, (
+                    platform_id, date, temperature, salinity, chlorophyll,
+                    latitude, longitude, depth
+                ))
+                insert_count += 1
+
+        conn.commit()
+        print(f"✅ {csv_file} inserted into PostgreSQL ocean_data table - {insert_count} records")
+        
+    except Exception as e:
+        print(f"❌ Error inserting {csv_file} into PostgreSQL: {e}")
+        conn.rollback()
+    finally:
+        cursor.close()
+        conn.close()
 
 
 if __name__ == "__main__":
-    csv_files = nc_csv.fetch_and_convert_to_csv(year="2000", month="01", limit=2)  # <- your fetch function
+    # Load data from multiple months for richer dataset
+    csv_files = nc_csv.load_multiple_months_data(
+        years=["2000"], 
+        months=["01", "02", "03"], 
+        limit_per_month=5
+    )
+    print(f"🔄 Processing {len(csv_files)} CSV files...")
     for csv_file in csv_files:
         process_csv(csv_file)
+
+

@@ -1,13 +1,21 @@
 import json
 import re
 from datetime import datetime, timezone
-from transformers import AutoTokenizer, AutoModelForCausalLM, pipeline
-import torch
+from support.gemini_client import GeminiClient
 import support.mas_prompt_temp as MSPT
 import support.model_schema_loader as MSL
 
-# --- A. Load the LLM and Tokenizer ---
-text_generator, tokenizer = MSL.load_model()
+# --- A. Initialize Gemini Client ---
+try:
+    gemini_client = GeminiClient()
+    print("✅ Using Gemini API for SQL generation")
+except Exception as e:
+    print(f"⚠️ Gemini not available, falling back to local model: {e}")
+    # Fallback to local model
+    from transformers import AutoTokenizer, AutoModelForCausalLM, pipeline
+    import torch
+    text_generator, tokenizer = MSL.load_model()
+    gemini_client = None
 
 # --- B. Master Prompt Template with SQL Generation (FIXED) ---
 MASTER_SQL_PROMPT_TEMPLATE = MSPT.MASTER_PROMPT_SQL_TEMP
@@ -15,6 +23,18 @@ MASTER_SQL_PROMPT_TEMPLATE = MSPT.MASTER_PROMPT_SQL_TEMP
 # --- C. Core Query Generation Function ---
 def generate_query_from_natural_language(user_query: str) -> dict:
     """Generate SQL query and metadata from natural language query"""
+    
+    # Try Gemini API first
+    if gemini_client:
+        try:
+            print("🧠 Generating query using Gemini API...")
+            result = gemini_client.generate_sql_query(user_query, {"table": "ocean_data"})
+            print(f"✅ Gemini generated: {result['query_type']}")
+            return result
+        except Exception as e:
+            print(f"⚠️ Gemini failed, falling back to local model: {e}")
+    
+    # Fallback to local model
     current_date = datetime.now(timezone.utc).strftime('%Y-%m-%d')
     prompt = MASTER_SQL_PROMPT_TEMPLATE.format(current_date=current_date, user_query=user_query)
 

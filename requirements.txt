@@ -11,3 +11,8 @@ transformers
 torch
 accelerate
 huggingface-hub
+streamlit
+plotly
+requests
+pydantic
+google-generativeai

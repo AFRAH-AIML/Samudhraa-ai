@@ -322,6 +322,10 @@ Table: ocean_data
 ### SQL BEST PRACTICES
 - Use CTEs for complex aggregations: `WITH max_temp AS (SELECT MAX(temperature) FROM ...)`
 - Single result queries: `ORDER BY ... DESC LIMIT 1` instead of `WHERE col = (SELECT MAX(col)...)`
+- **CRITICAL**: For "high/low" queries, use REASONABLE THRESHOLDS:
+  * "high temperature" → `temperature > 25` (NOT `temperature > MAX(temperature)`)
+  * "low salinity" → `salinity < 34` (NOT `salinity < MIN(salinity)`)
+  * "deep water" → `depth > 100` (NOT `depth > MAX(depth)`)
 - Location filtering: `latitude BETWEEN lat_min AND lat_max AND longitude BETWEEN lon_min AND lon_max`
 - Date filtering: `date BETWEEN 'YYYY-MM-DD' AND 'YYYY-MM-DD'`
 - Platform filtering: `platform_id = 'platform_value'` ONLY when platform is mentioned
@@ -420,6 +424,27 @@ SELECT 'bay_temp_2023' as analysis_type, 2023 as year, avg_temperature as value 
 UNION ALL
 SELECT 'indian_salinity_trend' as analysis_type, year, avg_salinity as value FROM indian_salinity_trend
 ORDER BY analysis_type, year;
+```
+
+**Example 5: High/Low Value Queries (CRITICAL)**
+Query: "show me ocean data with high temperature"
+```sql
+SELECT *
+FROM ocean_data
+WHERE temperature > 25
+ORDER BY temperature DESC
+LIMIT 100;
+```
+
+Query: "find low salinity data in Arabian Sea"
+```sql
+SELECT *
+FROM ocean_data
+WHERE salinity < 34
+  AND latitude BETWEEN 13 AND 17
+  AND longitude BETWEEN 63 AND 67
+ORDER BY salinity ASC
+LIMIT 50;
 ```
 
 ### CURRENT DATE

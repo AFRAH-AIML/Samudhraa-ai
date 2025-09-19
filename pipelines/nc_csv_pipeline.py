@@ -5,7 +5,26 @@ from ftplib import FTP
 import os
 
 
-def fetch_and_convert_to_csv(local_dir="data", year="1999", month="01", limit=2):
+def load_multiple_months_data(local_dir="data", years=["2000"], months=["01", "02", "03"], limit_per_month=5):
+    """Load data from multiple months/years for richer dataset."""
+    all_csv_files = []
+    
+    for year in years:
+        for month in months:
+            print(f"📅 Loading data for {year}-{month}...")
+            try:
+                csv_files = fetch_and_convert_to_csv(local_dir, year, month, limit_per_month)
+                all_csv_files.extend(csv_files)
+                print(f"✅ Loaded {len(csv_files)} files for {year}-{month}")
+            except Exception as e:
+                print(f"❌ Failed to load {year}-{month}: {e}")
+                continue
+    
+    print(f"🎉 Total CSV files loaded: {len(all_csv_files)}")
+    return all_csv_files
+
+
+def fetch_and_convert_to_csv(local_dir="data", year="2000", month="01", limit=10):
     os.makedirs(local_dir, exist_ok=True)
 
     # Connect to FTP
