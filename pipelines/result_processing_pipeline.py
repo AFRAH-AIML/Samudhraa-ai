@@ -19,7 +19,7 @@ chroma_api_key = os.getenv("CHROMA_API_KEY")
 chroma_client = chromadb.CloudClient(
     api_key=chroma_api_key,
     tenant='9277e225-7f59-4964-8453-a2838a7c48cc',
-    database='argo-data'
+    database='samudhraa'
 )
 
 # Load embedding model

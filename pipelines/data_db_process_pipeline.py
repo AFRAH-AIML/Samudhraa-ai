@@ -17,12 +17,12 @@ model = SentenceTransformer("all-MiniLM-L6-v2")
 chroma_client = chromadb.CloudClient(
   api_key=chroma_api_key,
   tenant='9277e225-7f59-4964-8453-a2838a7c48cc',
-  database='argo-data'
+  database='samudhraa'
 )
 
 # chroma_client = chromadb.Client()
 
-collection = chroma_client.get_or_create_collection("argo_data")
+collection = chroma_client.get_or_create_collection("data_insights")
 
 # PostgreSQL connection details
 postgres_conn = {

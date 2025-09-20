@@ -10,6 +10,11 @@ print("--- Loading Language Model ---")
 text_generator, tokenizer = MSL.load_model()
 
 def classify_and_extract(user_query: str) -> dict or None:
+    # Check if model loaded successfully
+    if text_generator is None or tokenizer is None:
+        print("❌ Language model not available - QA pipeline disabled")
+        print("   Please run 'huggingface-cli login' to authenticate")
+        return None
     # Get the current date in UTC to resolve relative time queries
     current_date = datetime.now(timezone.utc).strftime('%Y-%m-%d')
 

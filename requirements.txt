@@ -5,14 +5,11 @@ psycopg2-binary
 sentence-transformers
 chromadb
 python-dotenv
-fastapi
-uvicorn
 transformers
 torch
 accelerate
 huggingface-hub
-streamlit
-plotly
-requests
-pydantic
+sqlalchemy
 google-generativeai
+fastapi
+uvicorn

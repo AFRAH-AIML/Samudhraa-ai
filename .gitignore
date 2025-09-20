@@ -5,3 +5,4 @@ __pycache__
 *.xml
 /data
 .env
+/venv310

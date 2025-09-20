@@ -17,7 +17,7 @@ if chroma_api_key:
     client = chromadb.CloudClient(
         api_key='ck-7EWu2diajE881W2a65NDLh4CEfxAuyLh7wPie4PNm4yB',
         tenant='9277e225-7f59-4964-8453-a2838a7c48cc',
-        database='argo-data')
+        database='samudhraa')
 else:
     client = chromadb.PersistentClient(path="./chroma_db")
 

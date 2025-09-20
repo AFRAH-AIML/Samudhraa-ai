@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Samudhraa AI - Oceanographic Intelligence</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0c1445 0%, #1a237e 50%, #0d47a1 100%);
+            color: #ffffff;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 300px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-right: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .logo h1 {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(45deg, #00bcd4, #4fc3f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 5px;
+        }
+
+        .logo p {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* KPI Dashboard */
+        .kpi-dashboard {
+            padding: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .kpi-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #4fc3f7;
+        }
+
+        .kpi-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .kpi-label {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .kpi-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: #4fc3f7;
+        }
+
+        /* Chat History */
+        .chat-history {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .history-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #4fc3f7;
+        }
+
+        .session-item {
+            padding: 10px;
+            margin-bottom: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+
+        .session-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(79, 195, 247, 0.3);
+        }
+
+        .session-item.active {
+            background: rgba(79, 195, 247, 0.2);
+            border-color: #4fc3f7;
+        }
+
+        .session-query {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .session-time {
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Main Chat Area */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .chat-header {
+            padding: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .mode-toggle {
+            display: flex;
+            gap: 10px;
+        }
+
+        .mode-btn {
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .mode-btn.active {
+            background: #4fc3f7;
+            color: #ffffff;
+            border-color: #4fc3f7;
+        }
+
+        .mode-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Chat Messages */
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            display: flex;
+            gap: 12px;
+            animation: fadeInUp 0.3s ease;
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .message.user .message-avatar {
+            background: linear-gradient(45deg, #4fc3f7, #00bcd4);
+        }
+
+        .message.assistant .message-avatar {
+            background: linear-gradient(45deg, #ff6b6b, #ff8e53);
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 15px 20px;
+            border-radius: 20px;
+            position: relative;
+        }
+
+        .message.user .message-content {
+            background: linear-gradient(45deg, #4fc3f7, #00bcd4);
+            color: #ffffff;
+        }
+
+        .message.assistant .message-content {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .message-text {
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .message-meta {
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-top: 8px;
+        }
+
+        /* Visualization Container */
+        .visualization-container {
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .viz-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: #4fc3f7;
+            margin-bottom: 10px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+
+        /* Input Area */
+        .chat-input-area {
+            padding: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .input-container {
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 15px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 25px;
+            color: #ffffff;
+            font-size: 14px;
+            resize: none;
+            min-height: 50px;
+            max-height: 120px;
+            backdrop-filter: blur(10px);
+        }
+
+        .chat-input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .chat-input:focus {
+            outline: none;
+            border-color: #4fc3f7;
+            box-shadow: 0 0 0 2px rgba(79, 195, 247, 0.2);
+        }
+
+        .send-btn {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(45deg, #4fc3f7, #00bcd4);
+            border: none;
+            border-radius: 50%;
+            color: #ffffff;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(79, 195, 247, 0.4);
+        }
+
+        .send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+        }
+
+        .loading-dot {
+            width: 8px;
+            height: 8px;
+            background: #4fc3f7;
+            border-radius: 50%;
+            animation: loading 1.4s infinite ease-in-out;
+        }
+
+        .loading-dot:nth-child(1) { animation-delay: -0.32s; }
+        .loading-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes loading {
+            0%, 80%, 100% {
+                transform: scale(0);
+            }
+            40% {
+                transform: scale(1);
+            }
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 250px;
+            }
+            
+            .message-content {
+                max-width: 85%;
+            }
+        }
+
+        /* Download and Research Mode Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .action-btn {
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .action-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+        }
+
+        .action-btn i {
+            font-size: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <!-- Logo -->
+            <div class="logo">
+                <h1>🌊 Samudhraa AI</h1>
+                <p>Oceanographic Intelligence Platform</p>
+            </div>
+
+            <!-- KPI Dashboard -->
+            <div class="kpi-dashboard">
+                <div class="kpi-title">
+                    <i class="fas fa-chart-line"></i> System KPIs
+                </div>
+                <div class="kpi-item">
+                    <span class="kpi-label">Total Queries</span>
+                    <span class="kpi-value" id="total-queries">0</span>
+                </div>
+                <div class="kpi-item">
+                    <span class="kpi-label">Success Rate</span>
+                    <span class="kpi-value" id="success-rate">0%</span>
+                </div>
+                <div class="kpi-item">
+                    <span class="kpi-label">Avg Response</span>
+                    <span class="kpi-value" id="avg-response">0s</span>
+                </div>
+                <div class="kpi-item">
+                    <span class="kpi-label">Documents</span>
+                    <span class="kpi-value" id="total-docs">1000</span>
+                </div>
+                <div class="kpi-item">
+                    <span class="kpi-label">Active Sessions</span>
+                    <span class="kpi-value" id="active-sessions">0</span>
+                </div>
+            </div>
+
+            <!-- Chat History -->
+            <div class="chat-history">
+                <div class="history-title">
+                    <i class="fas fa-history"></i> Chat History
+                </div>
+                <div id="chat-sessions">
+                    <!-- Sessions will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Chat Header -->
+            <div class="chat-header">
+                <div class="chat-title">
+                    <i class="fas fa-comments"></i> Oceanographic Chat
+                </div>
+                <div class="mode-toggle">
+                    <button class="mode-btn active" id="chat-mode">
+                        <i class="fas fa-comment"></i> Chat
+                    </button>
+                    <button class="mode-btn" id="research-mode">
+                        <i class="fas fa-microscope"></i> Research
+                    </button>
+                </div>
+            </div>
+
+            <!-- Chat Messages -->
+            <div class="chat-messages" id="chat-messages">
+                <div class="message assistant">
+                    <div class="message-avatar">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <div class="message-content">
+                        <div class="message-text">
+                            Welcome to Samudhraa AI! 🌊 I'm your oceanographic intelligence assistant. 
+                            Ask me about temperature trends, salinity patterns, or any oceanographic data analysis.
+                        </div>
+                        <div class="message-meta">
+                            <i class="fas fa-clock"></i> Just now
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Input -->
+            <div class="chat-input-area">
+                <div class="input-container">
+                    <textarea 
+                        class="chat-input" 
+                        id="chat-input" 
+                        placeholder="Ask about oceanographic data, temperature trends, salinity patterns..."
+                        rows="1"
+                    ></textarea>
+                    <button class="send-btn" id="send-btn">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+                <div class="action-buttons">
+                    <a href="#" class="action-btn" id="download-csv">
+                        <i class="fas fa-download"></i> Download CSV
+                    </a>
+                    <a href="#" class="action-btn" id="download-json">
+                        <i class="fas fa-download"></i> Download JSON
+                    </a>
+                    <button class="action-btn" id="research-mode-btn">
+                        <i class="fas fa-microscope"></i> Research Mode
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class SamudhraaAI {
+            constructor() {
+                this.sessionId = this.generateSessionId();
+                this.currentMode = 'chat';
+                this.isLoading = false;
+                
+                this.initializeEventListeners();
+                this.loadKPIs();
+                this.loadSessions();
+            }
+
+            generateSessionId() {
+                return 'session_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+            }
+
+            initializeEventListeners() {
+                const sendBtn = document.getElementById('send-btn');
+                const chatInput = document.getElementById('chat-input');
+                const downloadCsv = document.getElementById('download-csv');
+                const downloadJson = document.getElementById('download-json');
+                const researchModeBtn = document.getElementById('research-mode-btn');
+
+                sendBtn.addEventListener('click', () => this.sendMessage());
+                chatInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        this.sendMessage();
+                    }
+                });
+
+                chatInput.addEventListener('input', () => {
+                    this.autoResizeTextarea(chatInput);
+                });
+
+                downloadCsv.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    this.downloadData('csv');
+                });
+
+                downloadJson.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    this.downloadData('json');
+                });
+
+                researchModeBtn.addEventListener('click', () => {
+                    this.toggleResearchMode();
+                });
+            }
+
+            autoResizeTextarea(textarea) {
+                textarea.style.height = 'auto';
+                textarea.style.height = Math.min(textarea.scrollHeight, 120) + 'px';
+            }
+
+            async sendMessage() {
+                const chatInput = document.getElementById('chat-input');
+                const message = chatInput.value.trim();
+                
+                if (!message || this.isLoading) return;
+
+                // Add user message
+                this.addMessage(message, 'user');
+                chatInput.value = '';
+                chatInput.style.height = 'auto';
+
+                // Show loading
+                this.showLoading();
+
+                try {
+                    const response = await fetch('/api/chat', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            message: message,
+                            session_id: this.sessionId
+                        })
+                    });
+
+                    const data = await response.json();
+                    this.hideLoading();
+
+                    if (data.success) {
+                        this.handleResponse(data);
+                    } else {
+                        this.addMessage(`Error: ${data.error}`, 'assistant', 'error');
+                    }
+                } catch (error) {
+                    this.hideLoading();
+                    this.addMessage(`Connection error: ${error.message}`, 'assistant', 'error');
+                }
+
+                // Update KPIs and sessions
+                this.loadKPIs();
+                this.loadSessions();
+            }
+
+            addMessage(text, sender, type = 'normal') {
+                const chatMessages = document.getElementById('chat-messages');
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${sender}`;
+
+                const avatar = sender === 'user' ? 'fas fa-user' : 'fas fa-robot';
+                const time = new Date().toLocaleTimeString();
+
+                messageDiv.innerHTML = `
+                    <div class="message-avatar">
+                        <i class="${avatar}"></i>
+                    </div>
+                    <div class="message-content">
+                        <div class="message-text">${text}</div>
+                        <div class="message-meta">
+                            <i class="fas fa-clock"></i> ${time}
+                        </div>
+                    </div>
+                `;
+
+                chatMessages.appendChild(messageDiv);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+
+            handleResponse(data) {
+                if (data.response_format === 'json') {
+                    this.handleVisualizationResponse(data);
+                } else {
+                    this.addMessage(data.response, 'assistant');
+                }
+            }
+
+            handleVisualizationResponse(data) {
+                const responseText = `Query Type: ${data.query_type}<br>
+                                    Graph Type: ${data.response.graph_type}<br>
+                                    X-Axis: ${data.response.x_axis}<br>
+                                    Y-Axis: ${data.response.y_axis}<br>
+                                    Data Points: ${data.response.data_points.length}`;
+
+                this.addMessage(responseText, 'assistant');
+
+                // Create visualization
+                this.createVisualization(data.response);
+            }
+
+            createVisualization(responseData) {
+                const chatMessages = document.getElementById('chat-messages');
+                const vizDiv = document.createElement('div');
+                vizDiv.className = 'visualization-container';
+                vizDiv.innerHTML = `
+                    <div class="viz-title">
+                        <i class="fas fa-chart-line"></i> ${responseData.visualization_config.title}
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chart-${Date.now()}"></canvas>
+                    </div>
+                `;
+
+                chatMessages.appendChild(vizDiv);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+
+                // Create chart
+                setTimeout(() => {
+                    this.renderChart(responseData, vizDiv.querySelector('canvas'));
+                }, 100);
+            }
+
+            renderChart(data, canvas) {
+                const ctx = canvas.getContext('2d');
+                const chartType = data.graph_type === 'line' ? 'line' : 
+                                data.graph_type === 'histogram' ? 'bar' : 'scatter';
+
+                const chartData = this.prepareChartData(data, chartType);
+
+                new Chart(ctx, {
+                    type: chartType,
+                    data: chartData,
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                labels: {
+                                    color: '#ffffff'
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                ticks: {
+                                    color: '#ffffff'
+                                },
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.1)'
+                                }
+                            },
+                            y: {
+                                ticks: {
+                                    color: '#ffffff'
+                                },
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.1)'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            prepareChartData(data, chartType) {
+                const points = data.data_points;
+                const xAxis = data.x_axis;
+                const yAxis = data.y_axis;
+
+                if (chartType === 'line') {
+                    return {
+                        labels: points.map(p => p[xAxis]),
+                        datasets: [{
+                            label: yAxis,
+                            data: points.map(p => p[yAxis]),
+                            borderColor: '#4fc3f7',
+                            backgroundColor: 'rgba(79, 195, 247, 0.1)',
+                            tension: 0.4
+                        }]
+                    };
+                } else if (chartType === 'bar') {
+                    return {
+                        labels: points.map(p => p[xAxis]),
+                        datasets: [{
+                            label: yAxis,
+                            data: points.map(p => p[yAxis]),
+                            backgroundColor: 'rgba(79, 195, 247, 0.6)',
+                            borderColor: '#4fc3f7',
+                            borderWidth: 1
+                        }]
+                    };
+                } else {
+                    return {
+                        datasets: [{
+                            label: `${yAxis} vs ${xAxis}`,
+                            data: points.map(p => ({
+                                x: p[xAxis],
+                                y: p[yAxis]
+                            })),
+                            backgroundColor: 'rgba(79, 195, 247, 0.6)',
+                            borderColor: '#4fc3f7',
+                            borderWidth: 1
+                        }]
+                    };
+                }
+            }
+
+            showLoading() {
+                this.isLoading = true;
+                const sendBtn = document.getElementById('send-btn');
+                sendBtn.disabled = true;
+                sendBtn.innerHTML = '<div class="loading"><div class="loading-dot"></div><div class="loading-dot"></div><div class="loading-dot"></div></div>';
+            }
+
+            hideLoading() {
+                this.isLoading = false;
+                const sendBtn = document.getElementById('send-btn');
+                sendBtn.disabled = false;
+                sendBtn.innerHTML = '<i class="fas fa-paper-plane"></i>';
+            }
+
+            async loadKPIs() {
+                try {
+                    const response = await fetch('/api/kpis');
+                    const data = await response.json();
+                    
+                    document.getElementById('total-queries').textContent = data.total_queries;
+                    document.getElementById('success-rate').textContent = 
+                        data.total_queries > 0 ? Math.round((data.successful_queries / data.total_queries) * 100) + '%' : '0%';
+                    document.getElementById('avg-response').textContent = data.average_response_time + 's';
+                    document.getElementById('total-docs').textContent = data.total_documents;
+                    document.getElementById('active-sessions').textContent = data.active_sessions;
+                } catch (error) {
+                    console.error('Failed to load KPIs:', error);
+                }
+            }
+
+            async loadSessions() {
+                try {
+                    const response = await fetch('/api/sessions');
+                    const data = await response.json();
+                    
+                    const sessionsContainer = document.getElementById('chat-sessions');
+                    sessionsContainer.innerHTML = '';
+
+                    data.sessions.forEach(session => {
+                        const sessionDiv = document.createElement('div');
+                        sessionDiv.className = 'session-item';
+                        if (session.session_id === this.sessionId) {
+                            sessionDiv.classList.add('active');
+                        }
+                        
+                        sessionDiv.innerHTML = `
+                            <div class="session-query">${session.last_query}</div>
+                            <div class="session-time">${new Date(session.last_message).toLocaleString()}</div>
+                        `;
+                        
+                        sessionDiv.addEventListener('click', () => {
+                            this.loadSession(session.session_id);
+                        });
+                        
+                        sessionsContainer.appendChild(sessionDiv);
+                    });
+                } catch (error) {
+                    console.error('Failed to load sessions:', error);
+                }
+            }
+
+            async loadSession(sessionId) {
+                this.sessionId = sessionId;
+                try {
+                    const response = await fetch(`/api/chat/history/${sessionId}`);
+                    const data = await response.json();
+                    
+                    const chatMessages = document.getElementById('chat-messages');
+                    chatMessages.innerHTML = '';
+
+                    data.messages.forEach(msg => {
+                        this.addMessage(msg.query, 'user');
+                        if (msg.response.success) {
+                            this.handleResponse(msg.response);
+                        } else {
+                            this.addMessage(`Error: ${msg.response.error}`, 'assistant', 'error');
+                        }
+                    });
+
+                    this.loadSessions();
+                } catch (error) {
+                    console.error('Failed to load session:', error);
+                }
+            }
+
+            async downloadData(format) {
+                try {
+                    const response = await fetch(`/api/download/${format}`);
+                    const data = await response.json();
+                    alert(`Download functionality for ${format} format will be implemented soon!`);
+                } catch (error) {
+                    console.error('Download failed:', error);
+                    alert('Download failed. Please try again.');
+                }
+            }
+
+            async toggleResearchMode() {
+                try {
+                    const response = await fetch('/api/research-mode', {
+                        method: 'POST'
+                    });
+                    const data = await response.json();
+                    alert(data.message);
+                } catch (error) {
+                    console.error('Research mode toggle failed:', error);
+                }
+            }
+        }
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', () => {
+            new SamudhraaAI();
+        });
+    </script>
+</body>
+</html>
