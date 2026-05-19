@@ -1,325 +1,102 @@
-# 🌊 Samudhraa AI Oceanographic Query System
+# Samudhraa AI — Oceanographic RAG
 
-An intelligent RAG (Retrieval-Augmented Generation) system for oceanographic data analysis, featuring natural language query processing, SQL generation, and intelligent insights.
+Local-first RAG over Argo-style `ocean_data` in PostgreSQL, with **Chroma** vector retrieval, **Mistral / Llama** instruct models for SQL and natural-language answers (CUDA when available), and a **web UI** with charts when the query is visual or analytical.
 
-## 🚀 **System Overview**
+## What runs
 
-This system provides intelligent query processing for oceanographic data with the following capabilities:
+- **`python start_app.py`** or **`python main.py`** — FastAPI app in `backend.py` (chat API + static UI).
+- **Retrieval**: Chroma collection `CHROMA_COLLECTION` (default `data_insights`) with `sentence-transformers/all-MiniLM-L6-v2` embeddings.
+- **Generation**: First successfully loaded model from `RAG_MODEL_CANDIDATES` (default Mistral 7B Instruct v0.3, then Llama 3.2 3B, then Mistral v0.2). Set `HF_TOKEN` for gated models.
 
-- **Natural Language Queries** → **SQL Generation** → **PostgreSQL Execution**
-- **Intelligent Result Processing** with text summaries and visualizations
-- **ChromaDB Integration** for RAG context retrieval
-- **Dynamic Threshold Learning** for "high/low" value queries
-- **Error Recovery Intelligence** with helpful suggestions
-- **Streamlit UI** for easy testing and interaction
+## Step-by-step setup
 
-## 📊 **Intelligence Features**
+### 1. Python environment
 
-### ✅ **Highly Intelligent Components**
-- **SQL Query Generation**: Uses Qwen2.5-3B LLM for natural language understanding
-- **Result Processing**: Dynamic text summarization with statistical insights
-- **Query Orchestrator**: End-to-end pipeline coordination with error handling
-- **ChromaDB Integration**: Context-aware RAG retrieval
+**PyTorch + NVIDIA (e.g. RTX 4070 laptop, ~8 GB VRAM):** install CUDA-enabled **torch first**, then the rest. A plain `pip install torch` uses the CPU build and will not use your GPU.
 
-### 🧠 **Intelligent Capabilities**
-- **Dynamic Thresholds**: Automatically determines reasonable thresholds (e.g., "high temperature" → `temperature > 25°C`)
-- **Context-Aware Summaries**: Generates insights based on data characteristics
-- **Regional Intelligence**: Automatically identifies ocean regions (Arabian Sea, Bay of Bengal, etc.)
-- **Temporal Analysis**: Understands seasonal patterns and time periods
-- **Error Recovery**: Provides intelligent suggestions for failed queries
-
-## 🛠️ **Installation & Setup**
-
-### Prerequisites
-- Python 3.10+
-- PostgreSQL database
-- HuggingFace account (for model access)
-- ChromaDB account (for vector storage)
-
-### 1. Install Dependencies
-```bash
-pip install -r requirements.txt
+```powershell
+cd "c:\Users\Afrah M\Desktop\Extras\SAMUDHRAA-AI"
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+# Pick the CUDA wheel line that matches https://pytorch.org/get-started/locally/ (example: cu124)
+py -3 -m pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu124
+py -3 -m pip install -r requirements.txt
 ```
 
-### 2. Environment Setup
-Create a `.env` file in the project root:
-```env
-CHROMA_API_KEY=your_chroma_api_key
-HUGGINGFACE_TOKEN=your_huggingface_token
-```
+With **8 GB VRAM**, prefer a **3B** model first so the app starts reliably, e.g. in `.env`:
 
-### 3. Database Setup
-Ensure PostgreSQL is running and create the database:
+`RAG_MODEL_CANDIDATES=meta-llama/Llama-3.2-3B-Instruct,mistralai/Mistral-7B-Instruct-v0.3`
+
+(Mistral 7B in FP16 often needs more than 8 GB unless quantized.)
+
+### 2. Configure `.env`
+
+Copy `.env.example` to `.env` and fill in:
+
+| Variable | Purpose |
+|----------|---------|
+| `DB_*` | PostgreSQL database containing table `ocean_data` |
+| `CHROMA_API_KEY` + `CHROMA_TENANT` | Chroma **Cloud** (from [Chroma dashboard](https://www.trychroma.com/)); omit both to use local `./chroma_db` |
+| `CHROMA_DATABASE` / `CHROMA_COLLECTION` | Cloud database name and collection (defaults: `samudhraa`, `data_insights`) |
+| `HF_TOKEN` | Hugging Face token (accept model licenses on the model pages) |
+| `RAG_MODEL_CANDIDATES` | Comma-separated model ids (optional override) |
+
+### 3. PostgreSQL database and table
+
+The repo does **not** ship a running database. You create the DB and user in PostgreSQL yourself, then create the table. Example:
+
 ```sql
 CREATE DATABASE argo_db;
-CREATE USER Afrah WITH PASSWORD 'Afrah#27';
-GRANT ALL PRIVILEGES ON DATABASE argo_db TO Afrah;
 ```
 
-### 4. Data Ingestion
-Run the data ingestion pipeline to populate your database:
-```bash
-python pipelines/data_db_process_pipeline.py
+Then apply the schema:
+
+```powershell
+psql -U postgres -d argo_db -f scripts/schema_ocean_data.sql
 ```
 
-## 🚀 **Usage**
+(or run the SQL in pgAdmin / another client). Point `.env` `DB_*` at that database.
 
-### Option 1: Streamlit UI (Recommended for Testing)
-```bash
-# Terminal 1: Start FastAPI server
-python main.py
+### 4. Load or refresh data
 
-# Terminal 2: Start Streamlit UI
-streamlit run streamlit_ui.py
-```
-Open http://localhost:8501 in your browser.
+- **Migrate CSV files already in `pipelines/data/`** (Postgres + Chroma, no FTP):
 
-### Option 2: FastAPI Endpoints
-```bash
-# Start the server
-python main.py
-```
+  ```powershell
+  py -3 -m pipelines.migrate_local_data
+  ```
 
-Access the API at http://localhost:8000
+  Other folder / pattern: `py -3 -m pipelines.migrate_local_data --data-dir "C:\path\to\csvs" --pattern "*.csv"`
 
-#### Key Endpoints:
-- `GET /health` - System health check
-- `POST /query` - Process natural language queries
-- `GET /query/suggestions` - Get query suggestions
-- `GET /data/stats` - Get data statistics
+- **From NetCDF over FTP** (optional): `python pipelines/data_db_process_pipeline.py` (uses `nc_csv_pipeline`).
 
-#### Example API Usage:
-```python
-import requests
+- **Rebuild Chroma vectors from Postgres** (recommended after bulk SQL loads):
 
-# Process a query
-response = requests.post("http://localhost:8000/query", json={
-    "query": "Show me ocean data with high temperature",
-    "use_sql": True
-})
+  ```powershell
+  python postgres_to_chromadb.py
+  ```
 
-result = response.json()
-print(result["results"]["processed_results"]["text_summary"])
+### 5. Run the app
+
+```powershell
+python start_app.py
 ```
 
-### Option 3: Direct Python Usage
-```python
-from query_orchestrator import QueryOrchestrator
+Open **http://localhost:8000** — chat uses `/api/chat`. API docs: **http://localhost:8000/docs**.
 
-orchestrator = QueryOrchestrator()
-result = orchestrator.process_query("Show me ocean data with high temperature", use_sql=True)
-```
+### 6. GPU
 
-## 🧪 **Testing**
+Install a CUDA-enabled PyTorch build matching your GPU from [pytorch.org](https://pytorch.org/). With CUDA available, models and embeddings load on GPU automatically. Optional: `RAG_GPU_MAX_MEMORY=10GiB` to cap VRAM.
 
-### Comprehensive System Test
-```bash
-python test_intelligent_system.py
-```
+## Behavior
 
-This will test all system components and verify intelligent features.
+- **Text answers** are grounded on retrieved Chroma snippets and a **safe** `SELECT` on `ocean_data` (validated by `support/sql_guard.py`).
+- **Charts** appear when the query is analytical (e.g. trends, compare, plot) and there are data points; the UI shows an LLM **text summary** plus a Chart.js visualization when applicable.
 
-### Individual Component Tests
-```bash
-# Test SQL execution
-python pipelines/sql_execution_pipeline.py
+## Optional components
 
-# Test result processing
-python pipelines/result_processing_pipeline.py
+- **`pipelines/sql_query_generator_pipeline.py`** — Gemini or local HF for SQL (separate from the main chat RAG).
+- **`pipelines/result_processing_pipeline.py`** — Summaries + extra Chroma collections for experiments.
 
-# Test data ingestion
-python pipelines/data_db_process_pipeline.py
-```
+## License
 
-## 📈 **System Architecture**
-
-```
-User Query → Query Orchestrator → SQL Generation → PostgreSQL → Result Processing → ChromaDB → Response
-     ↓              ↓                    ↓              ↓              ↓              ↓
-Natural Language → Analysis → SQL Query → Data → Summary + Viz → Context → Intelligent Response
-```
-
-### Key Components:
-
-1. **Query Orchestrator** (`query_orchestrator.py`)
-   - Coordinates the entire pipeline
-   - Handles both SQL and semantic search modes
-   - Manages error recovery and logging
-
-2. **SQL Generation Pipeline** (`sql_query_generator_pipeline.py`)
-   - Converts natural language to SQL
-   - Uses Qwen2.5-3B LLM for intelligence
-   - Handles complex multi-intent queries
-
-3. **SQL Execution Pipeline** (`sql_execution_pipeline.py`)
-   - Executes SQL queries against PostgreSQL
-   - Handles connection management and error recovery
-   - Returns structured results
-
-4. **Result Processing Pipeline** (`result_processing_pipeline.py`)
-   - Generates intelligent text summaries
-   - Creates visualization-ready data
-   - Stores results in ChromaDB for RAG
-
-5. **Query Handler Pipeline** (`query_handler_pipeline.py`)
-   - Handles semantic search queries
-   - Generates intelligent query text
-   - Provides error recovery suggestions
-
-## 🎯 **Example Queries**
-
-The system supports various types of intelligent queries:
-
-### Data Retrieval
-- "Show me ocean data with high temperature"
-- "Find salinity data from the Arabian Sea"
-- "Get temperature measurements from platform 53555"
-
-### Statistical Analysis
-- "What is the average salinity in the Bay of Bengal?"
-- "Find the maximum temperature recorded"
-- "Calculate the minimum depth measurements"
-
-### Trend Analysis
-- "Show temperature trends over the last 2 years"
-- "Analyze salinity patterns in the Indian Ocean"
-- "Find seasonal variations in ocean data"
-
-### Platform-Specific
-- "Show me data from platform 53555"
-- "Track the trajectory of float 12345"
-- "Compare data from different platforms"
-
-### Spatial Queries
-- "Compare temperature between Arabian Sea and Bay of Bengal"
-- "Find data in the southern Indian Ocean region"
-- "Show salinity distribution across different latitudes"
-
-## 🔧 **Configuration**
-
-### Model Configuration
-The system uses Qwen2.5-3B-Instruct model. To change the model, edit `support/model_schema_loader.py`:
-```python
-model_id = "your-preferred-model"  # Change this line
-```
-
-### Database Configuration
-Update connection details in `pipelines/sql_execution_pipeline.py`:
-```python
-postgres_conn = {
-    "dbname": "your_database",
-    "user": "your_user",
-    "password": "your_password",
-    "host": "your_host",
-    "port": "your_port"
-}
-```
-
-### ChromaDB Configuration
-Update ChromaDB settings in `pipelines/result_processing_pipeline.py`:
-```python
-chroma_client = chromadb.CloudClient(
-    api_key=your_api_key,
-    tenant=your_tenant,
-    database=your_database
-)
-```
-
-## 📊 **Performance & Monitoring**
-
-### Health Check
-```bash
-curl http://localhost:8000/health
-```
-
-### Data Statistics
-```bash
-curl http://localhost:8000/data/stats
-```
-
-### Query Performance
-The system logs processing times and provides performance metrics through the API.
-
-## 🐛 **Troubleshooting**
-
-### Common Issues:
-
-1. **"API Not Connected"**
-   - Ensure FastAPI server is running: `python main.py`
-   - Check if port 8000 is available
-
-2. **"HuggingFace Token Required"**
-   - Run: `huggingface-cli login`
-   - Or set `HUGGINGFACE_TOKEN` in environment
-
-3. **"PostgreSQL Connection Failed"**
-   - Check if PostgreSQL is running
-   - Verify database credentials and permissions
-   - Ensure database `argo_db` exists
-
-4. **"ChromaDB Connection Failed"**
-   - Verify `CHROMA_API_KEY` in `.env` file
-   - Check ChromaDB service status
-
-5. **"No Data Found"**
-   - Run data ingestion: `python pipelines/data_db_process_pipeline.py`
-   - Check if data exists in PostgreSQL
-
-### Debug Mode
-Enable debug logging by setting:
-```python
-logging.basicConfig(level=logging.DEBUG)
-```
-
-## 🚀 **Production Deployment**
-
-### Docker Deployment
-```dockerfile
-FROM python:3.10-slim
-
-WORKDIR /app
-COPY requirements.txt .
-RUN pip install -r requirements.txt
-
-COPY . .
-EXPOSE 8000
-
-CMD ["python", "main.py"]
-```
-
-### Environment Variables
-```env
-CHROMA_API_KEY=your_production_key
-HUGGINGFACE_TOKEN=your_production_token
-POSTGRES_HOST=your_production_db_host
-POSTGRES_PASSWORD=your_production_password
-```
-
-## 📚 **API Documentation**
-
-Once the server is running, visit:
-- **Swagger UI**: http://localhost:8000/docs
-- **ReDoc**: http://localhost:8000/redoc
-
-## 🤝 **Contributing**
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add tests for new functionality
-5. Submit a pull request
-
-## 📄 **License**
-
-This project is licensed under the MIT License - see the LICENSE file for details.
-
-## 🙏 **Acknowledgments**
-
-- **Qwen Team** for the excellent language model
-- **ChromaDB** for vector database capabilities
-- **FastAPI** for the robust API framework
-- **Streamlit** for the intuitive UI framework
-
----
-
-**🌊 Built with ❤️ for Oceanographic Research**
+MIT (add or adjust a `LICENSE` file if you distribute the project).

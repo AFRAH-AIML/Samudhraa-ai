@@ -1,4 +1,3 @@
-import chromadb
 import os
 import json
 from datetime import datetime, timezone
@@ -10,18 +9,12 @@ load_dotenv()
 # -------------------------
 # Connect to Chroma
 # -------------------------
-chroma_api_key = os.getenv("CHROMA_API_KEY")
+from support.chroma_store import get_chroma_client
+from support.rag_settings import load_rag_settings
 
-# Use cloud client if API key is available, otherwise use persistent client
-if chroma_api_key:
-    client = chromadb.CloudClient(
-        api_key='ck-7EWu2diajE881W2a65NDLh4CEfxAuyLh7wPie4PNm4yB',
-        tenant='9277e225-7f59-4964-8453-a2838a7c48cc',
-        database='samudhraa')
-else:
-    client = chromadb.PersistentClient(path="./chroma_db")
-
-collection = client.get_or_create_collection(name="argo_data")
+_rag_settings = load_rag_settings()
+client = get_chroma_client(_rag_settings)
+collection = client.get_or_create_collection(name=_rag_settings.chroma_collection)
 
 # -------------------------
 # Intelligent Query Text Generation

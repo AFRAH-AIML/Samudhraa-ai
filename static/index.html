@@ -16,126 +16,196 @@
 
         body {
             font-family: 'Inter', sans-serif;
-            background: linear-gradient(135deg, #0c1445 0%, #1a237e 50%, #0d47a1 100%);
+            background: linear-gradient(135deg, #0a1929 0%, #1e3a8a 25%, #1e40af 50%, #2563eb 75%, #3b82f6 100%);
             color: #ffffff;
             height: 100vh;
             overflow: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 40% 40%, rgba(59, 130, 246, 0.15) 0%, transparent 50%);
+            pointer-events: none;
         }
 
         .container {
             display: flex;
             height: 100vh;
+            position: relative;
+            z-index: 1;
         }
 
         /* Sidebar */
         .sidebar {
-            width: 300px;
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(10px);
-            border-right: 1px solid rgba(255, 255, 255, 0.2);
+            width: 320px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(255, 255, 255, 0.15);
             display: flex;
             flex-direction: column;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
         }
 
         .logo {
-            padding: 20px;
+            padding: 25px;
             text-align: center;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
         }
 
         .logo h1 {
-            font-size: 24px;
-            font-weight: 700;
-            background: linear-gradient(45deg, #00bcd4, #4fc3f7);
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 25%, #2563eb 50%, #1d4ed8 75%, #1e40af 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            margin-bottom: 5px;
+            background-clip: text;
+            margin-bottom: 8px;
+            text-shadow: 0 0 30px rgba(59, 130, 246, 0.3);
+            letter-spacing: -0.5px;
         }
 
         .logo p {
-            font-size: 12px;
-            color: rgba(255, 255, 255, 0.7);
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.75);
+            font-weight: 500;
+            letter-spacing: 0.5px;
         }
 
         /* KPI Dashboard */
         .kpi-dashboard {
-            padding: 20px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 25px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.02) 100%);
         }
 
         .kpi-title {
-            font-size: 14px;
-            font-weight: 600;
-            margin-bottom: 15px;
-            color: #4fc3f7;
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #60a5fa;
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
 
         .kpi-item {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 12px;
-            padding: 8px 0;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 15px;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.3s ease;
+        }
+
+        .kpi-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 12px 15px;
+            margin: 0 -15px 15px -15px;
         }
 
         .kpi-label {
-            font-size: 12px;
-            color: rgba(255, 255, 255, 0.8);
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.85);
+            font-weight: 500;
         }
 
         .kpi-value {
-            font-size: 14px;
-            font-weight: 600;
-            color: #4fc3f7;
+            font-size: 15px;
+            font-weight: 700;
+            color: #60a5fa;
+            text-shadow: 0 0 10px rgba(96, 165, 250, 0.3);
         }
 
         /* Chat History */
         .chat-history {
             flex: 1;
-            padding: 20px;
+            padding: 25px;
             overflow-y: auto;
         }
 
         .history-title {
-            font-size: 14px;
-            font-weight: 600;
-            margin-bottom: 15px;
-            color: #4fc3f7;
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #60a5fa;
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
 
         .session-item {
-            padding: 10px;
-            margin-bottom: 8px;
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
             cursor: pointer;
             transition: all 0.3s ease;
             border: 1px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .session-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(96, 165, 250, 0.1) 0%, rgba(59, 130, 246, 0.05) 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .session-item:hover::before {
+            opacity: 1;
         }
 
         .session-item:hover {
             background: rgba(255, 255, 255, 0.1);
-            border-color: rgba(79, 195, 247, 0.3);
+            border-color: rgba(96, 165, 250, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
         }
 
         .session-item.active {
-            background: rgba(79, 195, 247, 0.2);
-            border-color: #4fc3f7;
+            background: rgba(96, 165, 250, 0.15);
+            border-color: #60a5fa;
+            box-shadow: 0 0 20px rgba(96, 165, 250, 0.2);
+        }
+
+        .session-item.active::before {
+            opacity: 1;
         }
 
         .session-query {
-            font-size: 12px;
+            font-size: 13px;
             color: rgba(255, 255, 255, 0.9);
-            margin-bottom: 4px;
+            margin-bottom: 6px;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
+            font-weight: 500;
+            position: relative;
+            z-index: 1;
         }
 
         .session-time {
-            font-size: 10px;
-            color: rgba(255, 255, 255, 0.6);
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.65);
+            position: relative;
+            z-index: 1;
         }
 
         /* Main Chat Area */
@@ -143,47 +213,58 @@
             flex: 1;
             display: flex;
             flex-direction: column;
-            background: rgba(255, 255, 255, 0.05);
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(20px);
         }
 
         .chat-header {
-            padding: 20px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 25px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
             display: flex;
             justify-content: space-between;
             align-items: center;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.04) 100%);
         }
 
         .chat-title {
-            font-size: 20px;
-            font-weight: 600;
+            font-size: 22px;
+            font-weight: 700;
             color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
 
         .mode-toggle {
             display: flex;
-            gap: 10px;
+            gap: 12px;
         }
 
         .mode-btn {
-            padding: 8px 16px;
+            padding: 10px 20px;
             background: rgba(255, 255, 255, 0.1);
             border: 1px solid rgba(255, 255, 255, 0.2);
-            border-radius: 20px;
-            color: rgba(255, 255, 255, 0.7);
-            font-size: 12px;
+            border-radius: 25px;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 13px;
+            font-weight: 600;
             cursor: pointer;
             transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
 
         .mode-btn.active {
-            background: #4fc3f7;
+            background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
             color: #ffffff;
-            border-color: #4fc3f7;
+            border-color: #60a5fa;
+            box-shadow: 0 4px 15px rgba(96, 165, 250, 0.3);
         }
 
         .mode-btn:hover {
-            background: rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-1px);
         }
 
         /* Chat Messages */
@@ -246,6 +327,8 @@
         .message-text {
             font-size: 14px;
             line-height: 1.5;
+            white-space: normal;
+            word-break: break-word;
         }
 
         .message-meta {
@@ -254,83 +337,112 @@
             margin-top: 8px;
         }
 
+        .message.error .message-content {
+            border: 1px solid rgba(255, 107, 107, 0.6);
+            background: rgba(255, 107, 107, 0.15);
+        }
+
         /* Visualization Container */
         .visualization-container {
-            margin-top: 15px;
-            padding: 15px;
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
         }
 
         .viz-title {
-            font-size: 12px;
-            font-weight: 600;
-            color: #4fc3f7;
-            margin-bottom: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            color: #60a5fa;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
 
         .chart-container {
             position: relative;
-            height: 300px;
+            height: 320px;
             width: 100%;
+        }
+
+        .viz-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .viz-chip {
+            font-size: 11px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: 1px solid rgba(96, 165, 250, 0.35);
+            background: rgba(96, 165, 250, 0.12);
+            color: #dbeafe;
         }
 
         /* Input Area */
         .chat-input-area {
-            padding: 20px;
-            border-top: 1px solid rgba(255, 255, 255, 0.2);
-            background: rgba(255, 255, 255, 0.05);
+            padding: 25px;
+            border-top: 1px solid rgba(255, 255, 255, 0.15);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.04) 100%);
         }
 
         .input-container {
             display: flex;
-            gap: 12px;
+            gap: 15px;
             align-items: flex-end;
         }
 
         .chat-input {
             flex: 1;
-            padding: 15px 20px;
-            background: rgba(255, 255, 255, 0.1);
+            padding: 18px 24px;
+            background: rgba(255, 255, 255, 0.12);
             border: 1px solid rgba(255, 255, 255, 0.2);
-            border-radius: 25px;
+            border-radius: 30px;
             color: #ffffff;
-            font-size: 14px;
+            font-size: 15px;
+            font-weight: 500;
             resize: none;
-            min-height: 50px;
+            min-height: 55px;
             max-height: 120px;
             backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
         }
 
         .chat-input::placeholder {
-            color: rgba(255, 255, 255, 0.6);
+            color: rgba(255, 255, 255, 0.65);
         }
 
         .chat-input:focus {
             outline: none;
-            border-color: #4fc3f7;
-            box-shadow: 0 0 0 2px rgba(79, 195, 247, 0.2);
+            border-color: #60a5fa;
+            box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.2);
+            background: rgba(255, 255, 255, 0.15);
         }
 
         .send-btn {
-            width: 50px;
-            height: 50px;
-            background: linear-gradient(45deg, #4fc3f7, #00bcd4);
+            width: 55px;
+            height: 55px;
+            background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
             border: none;
             border-radius: 50%;
             color: #ffffff;
-            font-size: 18px;
+            font-size: 20px;
             cursor: pointer;
             transition: all 0.3s ease;
             display: flex;
             align-items: center;
             justify-content: center;
+            box-shadow: 0 4px 15px rgba(96, 165, 250, 0.3);
         }
 
         .send-btn:hover {
             transform: scale(1.05);
-            box-shadow: 0 5px 15px rgba(79, 195, 247, 0.4);
+            box-shadow: 0 6px 20px rgba(96, 165, 250, 0.4);
         }
 
         .send-btn:disabled {
@@ -342,14 +454,14 @@
         /* Loading Animation */
         .loading {
             display: flex;
-            gap: 4px;
+            gap: 5px;
             align-items: center;
         }
 
         .loading-dot {
-            width: 8px;
-            height: 8px;
-            background: #4fc3f7;
+            width: 10px;
+            height: 10px;
+            background: #60a5fa;
             border-radius: 50%;
             animation: loading 1.4s infinite ease-in-out;
         }
@@ -361,7 +473,7 @@
         @keyframes fadeInUp {
             from {
                 opacity: 0;
-                transform: translateY(20px);
+                transform: translateY(25px);
             }
             to {
                 opacity: 1;
@@ -380,16 +492,17 @@
 
         /* Scrollbar Styling */
         ::-webkit-scrollbar {
-            width: 6px;
+            width: 8px;
         }
 
         ::-webkit-scrollbar-track {
             background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
         }
 
         ::-webkit-scrollbar-thumb {
             background: rgba(255, 255, 255, 0.3);
-            border-radius: 3px;
+            border-radius: 4px;
         }
 
         ::-webkit-scrollbar-thumb:hover {
@@ -399,7 +512,7 @@
         /* Responsive Design */
         @media (max-width: 768px) {
             .sidebar {
-                width: 250px;
+                width: 280px;
             }
             
             .message-content {
@@ -410,32 +523,50 @@
         /* Download and Research Mode Buttons */
         .action-buttons {
             display: flex;
-            gap: 10px;
-            margin-top: 15px;
+            gap: 12px;
+            margin-top: 20px;
         }
 
         .action-btn {
-            padding: 8px 16px;
+            padding: 10px 18px;
             background: rgba(255, 255, 255, 0.1);
             border: 1px solid rgba(255, 255, 255, 0.2);
-            border-radius: 20px;
-            color: rgba(255, 255, 255, 0.8);
-            font-size: 12px;
+            border-radius: 25px;
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 13px;
+            font-weight: 600;
             cursor: pointer;
             transition: all 0.3s ease;
             text-decoration: none;
             display: inline-flex;
             align-items: center;
-            gap: 5px;
+            gap: 8px;
         }
 
         .action-btn:hover {
-            background: rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.15);
             color: #ffffff;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
         }
 
         .action-btn i {
-            font-size: 10px;
+            font-size: 12px;
+        }
+
+        /* Enhanced hover effects */
+        .kpi-item:hover .kpi-value {
+            color: #93c5fd;
+            text-shadow: 0 0 15px rgba(147, 197, 253, 0.4);
+        }
+
+        .message.user .message-content:hover {
+            box-shadow: 0 6px 25px rgba(96, 165, 250, 0.4);
+        }
+
+        .message.assistant .message-content:hover {
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 6px 25px rgba(0, 0, 0, 0.15);
         }
     </style>
 </head>
@@ -556,6 +687,7 @@
                 this.sessionId = this.generateSessionId();
                 this.currentMode = 'chat';
                 this.isLoading = false;
+                this.chartRefs = [];
                 
                 this.initializeEventListeners();
                 this.loadKPIs();
@@ -620,28 +752,25 @@
                 this.showLoading();
 
                 try {
-                    const response = await fetch('/api/chat', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                        },
-                        body: JSON.stringify({
-                            message: message,
-                            session_id: this.sessionId
-                        })
-                    });
-
-                    const data = await response.json();
+                    const payload = {
+                        message: message,
+                        session_id: this.sessionId
+                    };
+                    const { response, data } = await this.sendChatRequest(payload);
                     this.hideLoading();
 
-                    if (data.success) {
+                    if (response.ok && data && data.success) {
                         this.handleResponse(data);
                     } else {
-                        this.addMessage(`Error: ${data.error}`, 'assistant', 'error');
+                        const errMsg = (data && (data.error || data.detail || data.message))
+                            ? (data.error || data.detail || data.message)
+                            : `Request failed (${response.status})`;
+                        this.addMessage(`Error: ${errMsg}`, 'assistant', 'error');
                     }
                 } catch (error) {
                     this.hideLoading();
-                    this.addMessage(`Connection error: ${error.message}`, 'assistant', 'error');
+                    const msg = await this.buildChatFailureMessage(error);
+                    this.addMessage(msg, 'assistant', 'error');
                 }
 
                 // Update KPIs and sessions
@@ -649,20 +778,34 @@
                 this.loadSessions();
             }
 
+            escapeHtml(text) {
+                return String(text ?? '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            formatText(text) {
+                return this.escapeHtml(text).replace(/\n/g, '<br>');
+            }
+
             addMessage(text, sender, type = 'normal') {
                 const chatMessages = document.getElementById('chat-messages');
                 const messageDiv = document.createElement('div');
-                messageDiv.className = `message ${sender}`;
+                messageDiv.className = `message ${sender} ${type === 'error' ? 'error' : ''}`;
 
                 const avatar = sender === 'user' ? 'fas fa-user' : 'fas fa-robot';
                 const time = new Date().toLocaleTimeString();
+                const renderedText = this.formatText(text);
 
                 messageDiv.innerHTML = `
                     <div class="message-avatar">
                         <i class="${avatar}"></i>
                     </div>
                     <div class="message-content">
-                        <div class="message-text">${text}</div>
+                        <div class="message-text">${renderedText}</div>
                         <div class="message-meta">
                             <i class="fas fa-clock"></i> ${time}
                         </div>
@@ -677,30 +820,57 @@
                 if (data.response_format === 'json') {
                     this.handleVisualizationResponse(data);
                 } else {
-                    this.addMessage(data.response, 'assistant');
+                    if (typeof data.response === 'string') {
+                        this.addMessage(data.response, 'assistant');
+                    } else if (data.response && typeof data.response === 'object' && data.response.text_summary) {
+                        this.addMessage(data.response.text_summary, 'assistant');
+                    } else {
+                        this.addMessage('Received a response, but could not render it as text.', 'assistant', 'error');
+                    }
                 }
             }
 
             handleVisualizationResponse(data) {
-                const responseText = `Query Type: ${data.query_type}<br>
-                                    Graph Type: ${data.response.graph_type}<br>
-                                    X-Axis: ${data.response.x_axis}<br>
-                                    Y-Axis: ${data.response.y_axis}<br>
-                                    Data Points: ${data.response.data_points.length}`;
-
-                this.addMessage(responseText, 'assistant');
-
-                // Create visualization
-                this.createVisualization(data.response);
+                const r = data.response;
+                if (r && r.text_summary) {
+                    this.addMessage(r.text_summary, 'assistant');
+                } else {
+                    const responseText = [
+                        `Query Type: ${data.query_type || 'analytical'}`,
+                        `Graph Type: ${r?.graph_type || 'auto'}`,
+                        `X-Axis: ${r?.x_axis || 'n/a'}`,
+                        `Y-Axis: ${r?.y_axis || 'n/a'}`,
+                        `Data Points: ${(r?.data_points || []).length}`
+                    ].join('\n');
+                    this.addMessage(responseText, 'assistant');
+                }
+                if (r && r.data_points && r.data_points.length > 0) {
+                    this.createVisualization(r);
+                } else {
+                    this.addMessage('No chartable points were returned for this query.', 'assistant');
+                }
             }
 
             createVisualization(responseData) {
                 const chatMessages = document.getElementById('chat-messages');
+                const validPoints = this.getRenderablePoints(responseData);
+                if (validPoints.length === 0) return;
+
                 const vizDiv = document.createElement('div');
                 vizDiv.className = 'visualization-container';
+                const safeTitle = this.escapeHtml(responseData.visualization_config?.title || 'Oceanographic Visualization');
+                const safeGraphType = this.escapeHtml(responseData.graph_type || 'auto');
+                const safeX = this.escapeHtml(responseData.x_axis || 'x');
+                const safeY = this.escapeHtml(responseData.y_axis || 'y');
                 vizDiv.innerHTML = `
                     <div class="viz-title">
-                        <i class="fas fa-chart-line"></i> ${responseData.visualization_config.title}
+                        <i class="fas fa-chart-line"></i> ${safeTitle}
+                    </div>
+                    <div class="viz-meta">
+                        <span class="viz-chip">Type: ${safeGraphType}</span>
+                        <span class="viz-chip">X: ${safeX}</span>
+                        <span class="viz-chip">Y: ${safeY}</span>
+                        <span class="viz-chip">Points: ${validPoints.length}</span>
                     </div>
                     <div class="chart-container">
                         <canvas id="chart-${Date.now()}"></canvas>
@@ -722,8 +892,9 @@
                                 data.graph_type === 'histogram' ? 'bar' : 'scatter';
 
                 const chartData = this.prepareChartData(data, chartType);
+                if (!chartData || !chartData.datasets || chartData.datasets.length === 0) return;
 
-                new Chart(ctx, {
+                const chart = new Chart(ctx, {
                     type: chartType,
                     data: chartData,
                     options: {
@@ -756,12 +927,28 @@
                         }
                     }
                 });
+                this.chartRefs.push(chart);
+            }
+
+            getRenderablePoints(data) {
+                const points = Array.isArray(data?.data_points) ? data.data_points : [];
+                const xAxis = data?.x_axis;
+                const yAxis = data?.y_axis;
+                return points.filter(p => p && p[xAxis] != null && p[yAxis] != null);
             }
 
             prepareChartData(data, chartType) {
-                const points = data.data_points;
+                let points = this.getRenderablePoints(data);
                 const xAxis = data.x_axis;
                 const yAxis = data.y_axis;
+                if (points.length === 0) return null;
+
+                if (chartType === 'line' && (xAxis === 'date' || xAxis === 'year')) {
+                    points = [...points].sort((a, b) => String(a[xAxis]).localeCompare(String(b[xAxis])));
+                }
+                if (points.length > 250) {
+                    points = points.slice(0, 250);
+                }
 
                 if (chartType === 'line') {
                     return {
@@ -769,8 +956,8 @@
                         datasets: [{
                             label: yAxis,
                             data: points.map(p => p[yAxis]),
-                            borderColor: '#4fc3f7',
-                            backgroundColor: 'rgba(79, 195, 247, 0.1)',
+                            borderColor: '#60a5fa',
+                            backgroundColor: 'rgba(96, 165, 250, 0.1)',
                             tension: 0.4
                         }]
                     };
@@ -780,8 +967,8 @@
                         datasets: [{
                             label: yAxis,
                             data: points.map(p => p[yAxis]),
-                            backgroundColor: 'rgba(79, 195, 247, 0.6)',
-                            borderColor: '#4fc3f7',
+                            backgroundColor: 'rgba(96, 165, 250, 0.6)',
+                            borderColor: '#60a5fa',
                             borderWidth: 1
                         }]
                     };
@@ -793,8 +980,8 @@
                                 x: p[xAxis],
                                 y: p[yAxis]
                             })),
-                            backgroundColor: 'rgba(79, 195, 247, 0.6)',
-                            borderColor: '#4fc3f7',
+                            backgroundColor: 'rgba(96, 165, 250, 0.6)',
+                            borderColor: '#60a5fa',
                             borderWidth: 1
                         }]
                     };
@@ -815,10 +1002,65 @@
                 sendBtn.innerHTML = '<i class="fas fa-paper-plane"></i>';
             }
 
+            async parseJsonSafely(response, endpointName = 'API') {
+                const raw = await response.text();
+                if (!raw || !raw.trim()) {
+                    throw new Error(`${endpointName} returned an empty response`);
+                }
+                try {
+                    return JSON.parse(raw);
+                } catch (e) {
+                    const preview = raw.slice(0, 180).replace(/\s+/g, ' ').trim();
+                    throw new Error(`${endpointName} returned invalid JSON (status ${response.status}). Preview: ${preview}`);
+                }
+            }
+
+            async sendChatRequest(payload) {
+                const endpoint = '/api/chat';
+                let lastError = null;
+                for (let attempt = 0; attempt < 3; attempt++) {
+                    try {
+                        const response = await fetch(endpoint, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify(payload)
+                        });
+                        const data = await this.parseJsonSafely(response, endpoint);
+                        return { response, data };
+                    } catch (err) {
+                        lastError = err;
+                        // Retry once for transient empty-body responses during backend warmup/restart.
+                        const isEmpty = String(err?.message || '').includes('empty response');
+                        if (isEmpty && attempt < 2) {
+                            await new Promise(r => setTimeout(r, 900 * (attempt + 1)));
+                            continue;
+                        }
+                        throw err;
+                    }
+                }
+                throw lastError || new Error('Chat request failed');
+            }
+
+            async buildChatFailureMessage(error) {
+                const base = `Connection error: ${error.message}`;
+                try {
+                    const res = await fetch('/api/health');
+                    const data = await this.parseJsonSafely(res, '/api/health');
+                    if (!res.ok || !data?.rag_system_loaded) {
+                        return `${base}\nServer is reachable but the RAG system is not ready yet. Please wait ~20-40 seconds and retry.`;
+                    }
+                    return `${base}\nServer looks up, but chat worker may be restarting. Retry once.`;
+                } catch (_e) {
+                    return `${base}\nServer may be down. Ensure terminal still shows Uvicorn running on port 8000.`;
+                }
+            }
+
             async loadKPIs() {
                 try {
                     const response = await fetch('/api/kpis');
-                    const data = await response.json();
+                    const data = await this.parseJsonSafely(response, '/api/kpis');
                     
                     document.getElementById('total-queries').textContent = data.total_queries;
                     document.getElementById('success-rate').textContent = 
@@ -834,7 +1076,7 @@
             async loadSessions() {
                 try {
                     const response = await fetch('/api/sessions');
-                    const data = await response.json();
+                    const data = await this.parseJsonSafely(response, '/api/sessions');
                     
                     const sessionsContainer = document.getElementById('chat-sessions');
                     sessionsContainer.innerHTML = '';
@@ -866,7 +1108,7 @@
                 this.sessionId = sessionId;
                 try {
                     const response = await fetch(`/api/chat/history/${sessionId}`);
-                    const data = await response.json();
+                    const data = await this.parseJsonSafely(response, '/api/chat/history');
                     
                     const chatMessages = document.getElementById('chat-messages');
                     chatMessages.innerHTML = '';
@@ -889,7 +1131,7 @@
             async downloadData(format) {
                 try {
                     const response = await fetch(`/api/download/${format}`);
-                    const data = await response.json();
+                    const data = await this.parseJsonSafely(response, '/api/download');
                     alert(`Download functionality for ${format} format will be implemented soon!`);
                 } catch (error) {
                     console.error('Download failed:', error);
@@ -902,7 +1144,7 @@
                     const response = await fetch('/api/research-mode', {
                         method: 'POST'
                     });
-                    const data = await response.json();
+                    const data = await this.parseJsonSafely(response, '/api/research-mode');
                     alert(data.message);
                 } catch (error) {
                     console.error('Research mode toggle failed:', error);

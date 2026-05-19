@@ -3,7 +3,6 @@ import json
 from typing import Dict, List, Any, Optional
 import logging
 from sentence_transformers import SentenceTransformer
-import chromadb
 import os
 from dotenv import load_dotenv
 
@@ -14,16 +13,12 @@ load_dotenv()
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-# Initialize ChromaDB
-chroma_api_key = os.getenv("CHROMA_API_KEY")
-chroma_client = chromadb.CloudClient(
-    api_key=chroma_api_key,
-    tenant='9277e225-7f59-4964-8453-a2838a7c48cc',
-    database='samudhraa'
-)
+from support.chroma_store import get_chroma_client
+from support.rag_settings import load_rag_settings
 
-# Load embedding model
-model = SentenceTransformer("all-MiniLM-L6-v2")
+_rag_settings = load_rag_settings()
+chroma_client = get_chroma_client(_rag_settings)
+model = SentenceTransformer(_rag_settings.embedding_model_id)
 
 class ResultProcessingPipeline:
     """Pipeline to process SQL query results into text summaries and visualization data."""
@@ -32,7 +27,9 @@ class ResultProcessingPipeline:
         self.model = model
         self.chroma_client = chroma_client
         self.results_collection = chroma_client.get_or_create_collection("query_results")
-        self.insights_collection = chroma_client.get_or_create_collection("data_insights")
+        self.insights_collection = chroma_client.get_or_create_collection(
+            _rag_settings.chroma_collection
+        )
     
     def process_query_result(self, sql_result: Dict[str, Any], user_query: str) -> Dict[str, Any]:
         """
@@ -148,6 +145,10 @@ class ResultProcessingPipeline:
         try:
             # Classify query type for intelligent processing
             query_type = self._classify_query_type(user_query)
+            simple_keywords = ["show me", "get", "retrieve", "list", "display"]
+            is_simple_query = any(
+                keyword in user_query.lower() for keyword in simple_keywords
+            ) and not query_type["is_complex"]
             
             # Basic statistics
             row_count = len(df)

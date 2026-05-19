@@ -4,8 +4,7 @@ Samudhraa AI - Oceanographic Intelligence Platform
 Startup script for the web application
 """
 
-import uvicorn
-import os
+from importlib import import_module
 import sys
 from pathlib import Path
 
@@ -39,12 +38,20 @@ def main():
     print("Press Ctrl+C to stop the server")
     print("=" * 60)
     
+    # Import uvicorn lazily so startup prints a clear install hint.
+    try:
+        uvicorn = import_module("uvicorn")
+    except ModuleNotFoundError:
+        print("❌ Missing dependency: uvicorn")
+        print("   Install with: py -3 -m pip install -r requirements.txt")
+        sys.exit(1)
+
     # Start the server
     uvicorn.run(
         "backend:app",
         host="0.0.0.0",
         port=8000,
-        reload=True,
+        reload=False,
         log_level="info"
     )
 
